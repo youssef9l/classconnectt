@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1E63F2"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 208l128-64 128 64-128 64-128-64z"/>
+    <path d="M176 232v64c0 0 32 40 80 40s80-40 80-40v-64"/>
+    <path d="M384 208v92"/>
+    <circle cx="384" cy="320" r="16" fill="#FFFFFF" stroke="none"/>
+  </g>
+  <text x="256" y="438" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="#FFFFFF">ClassConnect</text>
+</svg>
