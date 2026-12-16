@@ -9,15 +9,13 @@ export async function signUpAction(formData: FormData) {
   const role = String(formData.get("role") || "").trim();
   const firstName = String(formData.get("firstName") || "").trim();
   const lastName = String(formData.get("lastName") || "").trim();
-  const birthDate = String(formData.get("birthDate") || "").trim();
+  const birthDateRaw = String(formData.get("birthDate") || "").trim();
+  const birthDate = birthDateRaw || null;
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if ((role !== "student" && role !== "teacher") || !firstName || !lastName || !birthDate) {
+  if ((role !== "student" && role !== "teacher") || !firstName || !lastName) {
     redirect("/inscription?error=missing");
-  }
-  if (password.length < 8 && !email) {
-    redirect("/inscription?error=password");
   }
 
   // If already logged in (ex: came back after email confirmation), just complete profile.

@@ -1,4 +1,4 @@
-﻿import { signUpAction } from "./actions";
+import { signUpAction } from "./actions";
 import { Brand } from "@/components/brand";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export default async function InscriptionPage({
       : params.error === "password"
         ? "Le mot de passe doit contenir au moins 8 caractères."
         : params.error === "missing"
-          ? "Veuillez remplir tous les champs."
+          ? "Veuillez remplir tous les champs obligatoires."
           : params.error === "register"
             ? "Inscription incomplète (profil non créé). Vérifiez que l'école est créée dans Supabase, puis réessayez."
             : params.error
@@ -40,13 +40,13 @@ export default async function InscriptionPage({
           <h1 className="text-2xl font-semibold text-ink">Créer un compte</h1>
           <p className="mt-1 text-sm text-ink-muted">
             {user
-              ? "Votre email est vérifié/connecté. Complétez votre profil (rôle, vrai nom, date de naissance) pour entrer dans l'app."
-              : "Choisissez votre profil, puis entrez votre vrai nom et prénom."}
+              ? "Complétez votre profil une seule fois (rôle + nom + prénom). L'application s'en souviendra."
+              : "Choisissez votre profil (élève ou professeur) puis entrez votre vrai nom et prénom."}
           </p>
 
           {params.complete && user && (
             <Alert variant="info" className="mt-4">
-              Connexion détectée ({user.email}). Il manque juste votre profil (rôle/nom/date de naissance).
+              Connexion détectée ({user.email}). Il manque juste votre profil.
             </Alert>
           )}
           {error && <Alert variant="error" className="mt-4">{error}</Alert>}
@@ -70,7 +70,7 @@ export default async function InscriptionPage({
               <Input label="Prénom (vrai)" name="firstName" required autoComplete="given-name" />
               <Input label="Nom (vrai)" name="lastName" required autoComplete="family-name" />
             </div>
-            <Input label="Date de naissance" name="birthDate" type="date" required />
+
             {!user && (
               <>
                 <Input label="Adresse email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />

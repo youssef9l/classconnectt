@@ -1,16 +1,17 @@
--- RUN THIS IN SUPABASE SQL EDITOR (Run without RLS) to fix the signup loop
+﻿-- RUN THIS IN SUPABASE SQL EDITOR (Run without RLS) to fix the signup loop
 
 -- 1) Make sure the school exists
 insert into public.schools (name, slug, city, country)
 values ('Les Écoles Lahlou', 'les-ecoles-lahlou', 'Casablanca', 'MA')
 on conflict (slug) do nothing;
 
--- 2) Fix self_register (schema uses is_active, not status)
+-- 2) Fix self_register (schema uses is_active, not status) + birthdate optional
+drop function if exists public.self_register(public.app_role, text, text, date, uuid);
 create or replace function public.self_register(
   p_role public.app_role,
   p_first_name text,
   p_last_name text,
-  p_birth_date date,
+  p_birth_date date default null,
   p_school_id uuid default null
 )
 returns jsonb
@@ -30,9 +31,6 @@ begin
   end if;
   if coalesce(trim(p_first_name), '') = '' or coalesce(trim(p_last_name), '') = '' then
     raise exception 'missing_name';
-  end if;
-  if p_birth_date is null then
-    raise exception 'missing_birth_date';
   end if;
 
   select exists(select 1 from public.profiles p where p.id = v_uid) into v_exists;
@@ -89,6 +87,8 @@ begin
   return jsonb_build_object('status', 'ok', 'role', p_role, 'school_id', v_school_id);
 end;
 $$;
+
+grant execute on function public.self_register(public.app_role, text, text, date, uuid) to authenticated;
 
 -- 3) Fix RLS insert policies for self-signup
 DROP POLICY IF EXISTS student_profiles_insert ON public.student_profiles;

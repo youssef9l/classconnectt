@@ -12,7 +12,7 @@ create or replace function public.self_register(
   p_role public.app_role,
   p_first_name text,
   p_last_name text,
-  p_birth_date date,
+  p_birth_date date default null,
   p_school_id uuid default null
 )
 returns jsonb
@@ -33,9 +33,7 @@ begin
   if coalesce(trim(p_first_name), '') = '' or coalesce(trim(p_last_name), '') = '' then
     raise exception 'missing_name';
   end if;
-  if p_birth_date is null then
-    raise exception 'missing_birth_date';
-  end if;
+
 
   select exists(select 1 from public.profiles p where p.id = v_uid) into v_exists;
   if v_exists then
