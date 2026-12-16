@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -29,7 +29,7 @@ export async function login(formData: FormData) {
     .maybeSingle();
 
   if (!profile || profile.status !== "active") {
-    redirect("/inscription");
+    redirect("/inscription?complete=1");
   }
 
   const dest = next.startsWith("/") ? next : homeForRole(profile.role);

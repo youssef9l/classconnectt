@@ -38,21 +38,20 @@ begin
   end if;
 
   select exists(select 1 from public.profiles p where p.id = v_uid) into v_exists;
+  if v_exists then
+    select * into v_profile from public.profiles p where p.id = v_uid;
+  end if;
+
   if p_school_id is not null then
     v_school_id := p_school_id;
   else
-    select s.id into v_school_id
-    from public.schools s
-    where s.status = 'active'
-    order by s.created_at asc
-    limit 1;
+    v_school_id := coalesce(v_profile.school_id, (select s.id from public.schools s where s.is_active = true order by s.created_at asc limit 1));
   end if;
   if v_school_id is null then
     raise exception 'school_not_found';
   end if;
 
   if v_exists then
-    select * into v_profile from public.profiles p where p.id = v_uid;
     -- complete registration if profile was auto-created by trigger (pending/no school) or same-role re-submit
     if v_profile.status = 'active' and v_profile.school_id is not null and v_profile.role in ('school_admin','platform_admin') then
       return jsonb_build_object('status', 'already_registered', 'role', v_profile.role, 'school_id', v_profile.school_id);
@@ -151,7 +150,7 @@ begin
           select 1 from public.profiles ap where ap.id = v_recipient and ap.role in ('school_admin','platform_admin')
         ) then
           insert into public.notifications (profile_id, kind, title, body, payload)
-          select v_recipient, 'birthday', v_title, v_body, jsonb_build_object('type','birthday','birthday_profile_id', r.profile_id, 'date', current_date)
+          select v_recipient, 'system', v_title, v_body, jsonb_build_object('type','birthday','birthday_profile_id', r.profile_id, 'date', current_date)
           where not exists (
             select 1 from public.notifications n
             where n.profile_id = v_recipient
@@ -164,7 +163,7 @@ begin
       else
         -- teacher birthday: notify school members
         insert into public.notifications (profile_id, kind, title, body, payload)
-        select v_recipient, 'birthday', v_title, v_body, jsonb_build_object('type','birthday','birthday_profile_id', r.profile_id, 'date', current_date)
+        select v_recipient, 'system', v_title, v_body, jsonb_build_object('type','birthday','birthday_profile_id', r.profile_id, 'date', current_date)
         where not exists (
           select 1 from public.notifications n
           where n.profile_id = v_recipient

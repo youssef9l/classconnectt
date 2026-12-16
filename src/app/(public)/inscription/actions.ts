@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -13,30 +13,40 @@ export async function signUpAction(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if ((role !== "student" && role !== "teacher") || !firstName || !lastName || !birthDate || !email) {
+  if ((role !== "student" && role !== "teacher") || !firstName || !lastName || !birthDate) {
     redirect("/inscription?error=missing");
   }
-  if (password.length < 8) {
+  if (password.length < 8 && !email) {
     redirect("/inscription?error=password");
   }
 
-  const { error: signUpError } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name: firstName + " " + lastName.charAt(0) + "." } },
-  });
+  // If already logged in (ex: came back after email confirmation), just complete profile.
+  const { data: { user: existingUser } } = await supabase.auth.getUser();
 
-  if (signUpError) {
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-    if (signInError) {
-      redirect("/inscription?error=exists");
-    }
-  } else {
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session) {
+  if (!existingUser) {
+    if (!email) redirect("/inscription?error=missing");
+    if (password.length < 8) redirect("/inscription?error=password");
+
+    const { error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: firstName + " " + lastName.charAt(0) + "." } },
+    });
+
+    if (signUpError) {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) {
-        redirect("/login?reason=confirm");
+        // Could be wrong password or unconfirmed email
+        redirect("/inscription?error=exists");
+      }
+    } else {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        // Email confirmation is enabled: try sign-in; if it fails, ask user to confirm then come back.
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) {
+          redirect("/login?reason=confirm");
+        }
       }
     }
   }
@@ -49,6 +59,7 @@ export async function signUpAction(formData: FormData) {
   });
 
   if (error) {
+    // Most common: school row missing in DB.
     redirect("/inscription?error=register");
   }
 

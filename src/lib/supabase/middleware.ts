@@ -66,11 +66,11 @@ export async function updateSession(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
 
-    // Utilisateur connecté mais non rattaché / inactif : forcer vers inscription ou attente.
+    // Utilisateur connecté mais profil non complété/actif : forcer vers inscription.
     if ((!profile || profile.status !== "active") && !isPublic(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = "/inscription";
-      url.searchParams.set("step", "invite");
+      url.searchParams.set("complete", "1");
       return NextResponse.redirect(url);
     }
 
@@ -85,7 +85,7 @@ export async function updateSession(request: NextRequest) {
         return NextResponse.redirect(url);
       }
 
-      // Mauvais espace → renvoyer vers l'espace du rôle.
+      // Mauvais espace : renvoyer vers l'espace du rôle.
       if (!isPublic(pathname) && !isRoleAllowed(role, pathname) && pathname !== "/") {
         const url = request.nextUrl.clone();
         url.pathname = homeForRole(role);
